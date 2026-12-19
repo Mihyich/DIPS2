@@ -10,6 +10,12 @@ jobs:
   build:
     name: Autograding
     runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+      actions: read
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
     steps:
       - uses: actions/checkout@v3
         with:
@@ -58,8 +64,10 @@ jobs:
 
       - name: Github auto grader mark
         uses: Romanow/google-sheet-autograder-marker@v1.0
+        if: ${{ env.GOOGLE_API_KEY != '' }}
+        continue-on-error: true
         with:
-          google_token: ${{secrets.GOOGLE_API_KEY}}
+          google_token: ${{ env.GOOGLE_API_KEY }}
           sheet_id: "1xkgjUX6Qmk7rdJG-QPOToav-HWWtthJjnShIKnw3oIY"
           homework_number: 2
           user_column: 'D'
