@@ -356,13 +356,17 @@ local.properties
 *.pdb
 
 # Kernel Module Compile Results
-*.mod*
+*.mod
 *.cmd
 .tmp_versions/
 modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Go modules must be tracked
+!go.mod
+!go.sum
 
 ### Python template
 # Byte-compiled / optimized / DLL files
