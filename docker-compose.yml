@@ -1,8 +1,6 @@
-version: "3"
 services:
   postgres:
     image: library/postgres:13
-    container_name: postgres
     restart: on-failure
     environment:
       POSTGRES_USER: postgres
@@ -14,7 +12,77 @@ services:
     ports:
       - "5432:5432"
 
-# TODO добавить сервисы
+  cars:
+    build:
+      context: .
+      args:
+        SERVICE: cars
+    restart: on-failure
+    environment:
+      SERVICE_PORT: "8070"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: program
+      DB_PASSWORD: test
+      DB_NAME: cars
+    ports:
+      - "8070:8070"
+    depends_on:
+      - postgres
+
+  rental:
+    build:
+      context: .
+      args:
+        SERVICE: rental
+    restart: on-failure
+    environment:
+      SERVICE_PORT: "8060"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: program
+      DB_PASSWORD: test
+      DB_NAME: rentals
+    ports:
+      - "8060:8060"
+    depends_on:
+      - postgres
+
+  payment:
+    build:
+      context: .
+      args:
+        SERVICE: payment
+    restart: on-failure
+    environment:
+      SERVICE_PORT: "8050"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: program
+      DB_PASSWORD: test
+      DB_NAME: payments
+    ports:
+      - "8050:8050"
+    depends_on:
+      - postgres
+
+  gateway:
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    restart: on-failure
+    environment:
+      SERVICE_PORT: "8080"
+      CARS_SERVICE_URL: http://cars:8070
+      RENTAL_SERVICE_URL: http://rental:8060
+      PAYMENT_SERVICE_URL: http://payment:8050
+    ports:
+      - "8080:8080"
+    depends_on:
+      - cars
+      - rental
+      - payment
 
 volumes:
   db-data:
